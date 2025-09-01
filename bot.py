@@ -380,15 +380,16 @@ def build_app():
     app.add_handler(MessageHandler(filters.Document.ALL, doc))
     return app
 
-async def main():
+async def main() -> None:
     if not Config.BOT_TOKEN or not Config.DATABASE_URL:
         logging.critical("TELEGRAM_BOT_TOKEN or DATABASE_URL missing")
         return
-    await DB.init()
-    logging.info("ThinkByte + PostgreSQL ready")
-    await build_app().initialize()
-    await build_app().start()
-    await build_app().run_polling()
 
-if __name__ == "__main__":
-    asyncio.run(main())
+    await DB.init()
+    app = build_app()
+
+    async with app:
+        await app.initialize()
+        await app.start()
+        await app.stop()   # optional for Railway
+
